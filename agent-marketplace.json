@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "citemotive-visibility-audit",
+  "repository": "Abby263/citemotive",
+  "catalog": "candidate",
+  "availability": "request_integration",
+  "name": "Citemotive AI Search Visibility",
+  "category": "Marketing operations",
+  "description": "Audit product pages for AI search readiness and track evidence of mentions, recommendations, and citations.",
+  "request": "An approved product website URL and buyer questions.",
+  "response": "An audit report with source evidence, technical findings, and page improvements to test.",
+  "integration": {
+    "operation": "Create and retrieve a product visibility audit.",
+    "readiness": "The existing local demos use synthetic data. Live audit creation and provider measurement remain disabled."
+  }
+}
