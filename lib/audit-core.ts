@@ -1,0 +1,48 @@
+export type Finding = { id:string; label:string; category:"Access"|"Content"|"Structure"; status:"pass"|"review"|"unknown"; evidence:string; action:string };
+export type Report = { id:string; domain:string; url:string; checkedAt:string; title:string; findings:Finding[]; sources:{url:string;status:number|null}[]; example?:boolean };
+export function normalizeWebsite(value:unknown):URL{
+  if(typeof value!=="string"||value.length>250||!value.trim())throw new Error("Enter a public website, such as yourcompany.com.");
+  const raw=value.trim();const url=new URL(raw.includes("://")?raw:`https://${raw}`);
+  const host=url.hostname.toLowerCase();
+  if(url.protocol!=="https:"||url.username||url.password||url.port||!host.includes(".")||!/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)||/\.(local|internal|localhost|test|invalid|onion|arpa|home|lan)$/.test(host)||host==="localhost")throw new Error("Use a public HTTPS website with a domain name. Local addresses and custom ports aren’t supported.");
+  url.pathname="/";url.search="";url.hash="";return url;
+}
+export function isPublicIP(ip:string):boolean{
+  if(ip.includes(":")){const s=ip.toLowerCase();return /^[23][0-9a-f]{0,3}:/.test(s)&&!s.startsWith("2001:db8:")&&!s.startsWith("2001:0:")&&!s.startsWith("2002:");}
+  const a=ip.split(".").map(Number);if(a.length!==4||a.some(x=>!Number.isInteger(x)||x<0||x>255))return false;
+  const [x,y]=a;return !(x===0||x===10||x===127||x>=224||(x===100&&y>=64&&y<=127)||(x===169&&y===254)||(x===172&&y>=16&&y<=31)||(x===192&&(y===168||y===0||y===2))||(x===198&&(y===18||y===19||y===51))||(x===203&&y===0));
+}
+export function robotPermission(text:string,agent:string,path="/"):boolean{
+  const groups:{agents:string[];rules:{allow:boolean;path:string}[]}[]=[];let current:{agents:string[];rules:{allow:boolean;path:string}[]}|undefined;
+  for(const line of text.split(/\r?\n/)){const clean=line.replace(/#.*/,"").trim();const colon=clean.indexOf(":");if(colon<0)continue;const key=clean.slice(0,colon).trim().toLowerCase();const value=clean.slice(colon+1).trim();if(key==="user-agent"){if(!current||current.rules.length){current={agents:[],rules:[]};groups.push(current)}current.agents.push(value.toLowerCase())}else if(current&&(key==="allow"||key==="disallow")){current.rules.push({allow:key==="allow",path:value})}}
+  const name=agent.toLowerCase();const specific=groups.filter(g=>g.agents.some(a=>a!=="*"&&name.includes(a)));const matching=specific.length?specific:groups.filter(g=>g.agents.includes("*"));
+  let winner:{allow:boolean;length:number}|undefined;
+  for(const g of matching)for(const r of g.rules){if(!r.path)continue;const end=r.path.endsWith("$");const body=end?r.path.slice(0,-1):r.path;const escaped=body.split("*").map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join(".*");if(new RegExp(`^${escaped}${end?"$":""}`).test(path)){const length=body.replaceAll("*","").length;if(!winner||length>winner.length||(length===winner.length&&r.allow))winner={allow:r.allow,length}}}
+  return winner?.allow??true;
+}
+export function attrs(tag:string):Record<string,string>{return Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map(m=>[m[1].toLowerCase(),m[2]??m[3]??m[4]??""]))}
+export function stripHtml(html:string):string{return html.replace(/<!--[^]*?-->/g," ").replace(/<(script|style|noscript)\b[^>]*>[^]*?<\/\1>/gi," ").replace(/<[^>]*>/g," ").replace(/&(?:nbsp|amp|quot|lt|gt|#\d+);/g," ").replace(/\s+/g," ").trim()}
+export function analyzeHtml(html:string,robots:{status:number|null;text:string},sitemap:{status:number|null;text:string},url:string,xRobots=""):Finding[]{
+ const title=stripHtml(html.match(/<title\b[^>]*>([^]*?)<\/title>/i)?.[1]||"");
+ const metas=[...html.matchAll(/<meta\b[^>]*>/gi)].map(m=>attrs(m[0]));const description=metas.find(m=>m.name?.toLowerCase()==="description")?.content||"";
+ const h1=[...html.matchAll(/<h1\b[^>]*>([^]*?)<\/h1>/gi)].map(m=>stripHtml(m[1])).filter(Boolean);
+ const visible=stripHtml(html.match(/<body\b[^>]*>([^]*?)<\/body>/i)?.[1]||html);const words=visible.split(/\s+/).filter(Boolean).length;
+ const indexRules=[xRobots,...metas.filter(m=>["robots","googlebot","oai-searchbot"].includes(m.name?.toLowerCase())).map(m=>m.content||"")].join(",");
+ const jsonld=[...html.matchAll(/<script\b([^>]*)>([^]*?)<\/script>/gi)].filter(m=>attrs(m[1]).type?.toLowerCase()==="application/ld+json");let valid=0;const types:string[]=[];
+ function collect(x:unknown){if(!x||typeof x!=="object")return;if(Array.isArray(x)){x.forEach(collect);return}const o=x as Record<string,unknown>;if(typeof o["@type"]==="string")types.push(o["@type"]);if(o["@graph"])collect(o["@graph"])}
+ for(const m of jsonld){try{const data=JSON.parse(m[2]);if(data&&typeof data==="object"){valid++;collect(data)}}catch{}}
+ const links=[...html.matchAll(/<a\b[^>]*>/gi)].map(m=>attrs(m[0]).href||"");const productLinks=links.filter(h=>/pricing|features|integrations|use-cases|solutions|compare/i.test(h)&&!h.startsWith("javascript:"));
+ const canonical=[...html.matchAll(/<link\b[^>]*>/gi)].map(m=>attrs(m[0])).find(m=>m.rel?.toLowerCase().split(/\s+/).includes("canonical"))?.href;
+ const canonicalValid=(()=>{try{return canonical?new URL(canonical,url).protocol==="https:":false}catch{return false}})();
+ const f=(id:string,label:string,category:Finding["category"],ok:boolean,evidence:string,action:string):Finding=>({id,label,category,status:ok?"pass":"review",evidence,action});
+ const crawler=(agent:string):Finding=>{const unknown=robots.status!==404&&(robots.status===null||robots.status<200||robots.status>=300||/^\s*<!?html/i.test(robots.text));const allowed=!unknown&&(robots.status===404||robotPermission(robots.text,agent,new URL(url).pathname));return {id:agent.toLowerCase(),label:`${agent} homepage access`,category:"Access",status:unknown?"unknown":allowed?"pass":"review",evidence:unknown?`robots.txt could not be interpreted (HTTP ${robots.status??"unavailable"}).`:robots.status===404?"No robots.txt found (404); no rules declared in that file.":`${agent} is ${allowed?"allowed":"disallowed"} for the homepage by the observed rules.`,action:"Verify crawler rules and actual server/CDN access. This check does not impersonate a crawler or prove that a search engine fetched the page."}};
+ return [crawler("OAI-SearchBot"),crawler("Googlebot"),f("indexing","Homepage indexing signals","Access",!/(?:\bnoindex\b|\bnone\b)/i.test(indexRules),indexRules?`Observed directives: ${indexRules.slice(0,240)}`:"No noindex directive detected in the initial HTML or X-Robots-Tag header.","Review deliberate noindex rules before changing them. An indexable page is not necessarily indexed."),
+ f("title","Descriptive page title","Content",title.length>=10&&title.length<=120,title?`“${title.slice(0,200)}” (${title.length} characters)` :"No title found in the initial HTML.","Use a concise title naming the product and what it does. The length range is our editorial heuristic, not a ranking rule."),
+ f("description","Page description","Content",description.trim().length>=40,description?description.slice(0,250):"No meta description found.","Summarize the product, its audience, and its purpose in plain language. This is a descriptive aid, not an AI ranking factor."),
+ f("h1","Clear primary heading","Content",h1.length===1,h1.length?`${h1.length} primary heading(s): ${h1.join(" · ").slice(0,250)}`:"No readable H1 found in the initial HTML.","Make the main heading describe the product or customer problem. A single H1 is a clarity convention, not a guarantee of visibility."),
+ f("text","Readable product information","Content",words>=150,`Approximately ${words} words in the initial HTML, excluding scripts and styles.`,"Make essential product information available as text without requiring a click or sign-in. This count includes navigation and may differ from rendered content."),
+ f("product-links","Links to buyer information","Content",productLinks.length>0,productLinks.length?`${productLinks.length} link(s) with pricing, features, integrations, solutions, or comparison terms in the URL.`:"No matching buyer-information links found by this URL heuristic.","Link clearly to pricing, use cases, integrations, and comparisons where relevant. Review manually: equivalent pages may use different URLs."),
+ f("schema","Structured data syntax","Structure",valid>0&&valid===jsonld.length,jsonld.length?`${valid} of ${jsonld.length} JSON-LD blocks parse successfully. Types: ${[...new Set(types)].slice(0,8).join(", ")||"not detected"}.`:"No JSON-LD blocks detected. Other markup formats were not tested.","Use relevant structured data that matches visible content. This checks JSON syntax, not schema completeness or rich-result eligibility; special AI schema is not required."),
+ f("canonical","Canonical page reference","Structure",canonicalValid,canonical?`Canonical: ${canonical.slice(0,240)}`:"No canonical link found in the initial HTML.","Where duplicates exist, point the canonical link to the preferred indexable page. Missing canonical markup alone does not prevent discovery."),
+ {id:"sitemap",label:"Sitemap discovery",category:"Access",status:sitemap.status===null?"unknown":sitemap.status>=200&&sitemap.status<300&&/<(?:[\w-]+:)?(?:urlset|sitemapindex)\b/i.test(sitemap.text)?"pass":"review",evidence:sitemap.status===null?"The sitemap could not be retrieved.":`Sitemap request returned HTTP ${sitemap.status}; ${/<(?:[\w-]+:)?(?:urlset|sitemapindex)\b/i.test(sitemap.text)?"XML sitemap root found":"no XML sitemap root detected"}.`,action:"Publish a sitemap containing canonical pages and reference it in robots.txt. Only the first same-origin declared sitemap or /sitemap.xml is checked."}];
+}

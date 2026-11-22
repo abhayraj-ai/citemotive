@@ -1,0 +1,1657 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "7f303028-69b6-4526-9b39-4176914d21c4",
+  "prevId": "a1eb62e7-ab5d-4ba6-9480-80094eb49ff5",
+  "tables": {
+    "cm_activity_events": {
+      "name": "cm_activity_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "operator_id": {
+          "name": "operator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "resource_type": {
+          "name": "resource_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "resource_id": {
+          "name": "resource_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pilot_id": {
+          "name": "pilot_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "metadata_json": {
+          "name": "metadata_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_activity_resource": {
+          "name": "cm_activity_resource",
+          "columns": [
+            "resource_type",
+            "resource_id",
+            "occurred_at"
+          ],
+          "isUnique": false
+        },
+        "cm_activity_pilot": {
+          "name": "cm_activity_pilot",
+          "columns": [
+            "pilot_id",
+            "occurred_at",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cm_activity_events_operator_id_cm_operators_id_fk": {
+          "name": "cm_activity_events_operator_id_cm_operators_id_fk",
+          "tableFrom": "cm_activity_events",
+          "tableTo": "cm_operators",
+          "columnsFrom": [
+            "operator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_activity_metadata": {
+          "name": "cm_activity_metadata",
+          "value": "json_valid(\"cm_activity_events\".\"metadata_json\")"
+        },
+        "cm_mutation_guard": {
+          "name": "cm_mutation_guard",
+          "value": "\"cm_activity_events\".\"action\" != 'mutation_assertion' OR coalesce(json_type(\"cm_activity_events\".\"metadata_json\", '$.guardPassed') = 'integer' AND json_extract(\"cm_activity_events\".\"metadata_json\", '$.guardPassed') = 1, 0)"
+        }
+      }
+    },
+    "audits": {
+      "name": "audits",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "domain": {
+          "name": "domain",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "report": {
+          "name": "report",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "audits_domain_created_idx": {
+          "name": "audits_domain_created_idx",
+          "columns": [
+            "domain",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "cm_consent_versions": {
+      "name": "cm_consent_versions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "text_digest": {
+          "name": "text_digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "retired_at": {
+          "name": "retired_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_consent_purpose": {
+          "name": "cm_consent_purpose",
+          "value": "\"cm_consent_versions\".\"purpose\" = 'inquiry_handling'"
+        }
+      }
+    },
+    "cm_inquiries": {
+      "name": "cm_inquiries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "receipt_id": {
+          "name": "receipt_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "website_origin": {
+          "name": "website_origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "challenge": {
+          "name": "challenge",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "audit_id": {
+          "name": "audit_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "consent_version_id": {
+          "name": "consent_version_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "consent_accepted_at": {
+          "name": "consent_accepted_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'new'"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_meaningful_activity_at": {
+          "name": "last_meaningful_activity_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_inquiry_receipt": {
+          "name": "cm_inquiry_receipt",
+          "columns": [
+            "receipt_id"
+          ],
+          "isUnique": true
+        },
+        "cm_inquiry_created": {
+          "name": "cm_inquiry_created",
+          "columns": [
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cm_inquiry_status_created": {
+          "name": "cm_inquiry_status_created",
+          "columns": [
+            "status",
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cm_inquiry_retention": {
+          "name": "cm_inquiry_retention",
+          "columns": [
+            "last_meaningful_activity_at"
+          ],
+          "isUnique": false
+        },
+        "cm_inquiry_audit": {
+          "name": "cm_inquiry_audit",
+          "columns": [
+            "audit_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cm_inquiries_audit_id_cm_public_audits_id_fk": {
+          "name": "cm_inquiries_audit_id_cm_public_audits_id_fk",
+          "tableFrom": "cm_inquiries",
+          "tableTo": "cm_public_audits",
+          "columnsFrom": [
+            "audit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "cm_inquiries_consent_version_id_cm_consent_versions_id_fk": {
+          "name": "cm_inquiries_consent_version_id_cm_consent_versions_id_fk",
+          "tableFrom": "cm_inquiries",
+          "tableTo": "cm_consent_versions",
+          "columnsFrom": [
+            "consent_version_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_inquiry_status": {
+          "name": "cm_inquiry_status",
+          "value": "\"cm_inquiries\".\"status\" IN ('new','qualified','not_fit','converted')"
+        },
+        "cm_inquiry_version": {
+          "name": "cm_inquiry_version",
+          "value": "\"cm_inquiries\".\"version\" >= 1"
+        },
+        "cm_inquiry_text_bounds": {
+          "name": "cm_inquiry_text_bounds",
+          "value": "length(\"cm_inquiries\".\"name\") BETWEEN 1 AND 120 AND length(\"cm_inquiries\".\"email\") BETWEEN 3 AND 254 AND length(\"cm_inquiries\".\"challenge\") BETWEEN 1 AND 2000"
+        }
+      }
+    },
+    "cm_idempotency_records": {
+      "name": "cm_idempotency_records",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "key_digest": {
+          "name": "key_digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "request_fingerprint": {
+          "name": "request_fingerprint",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lease_generation": {
+          "name": "lease_generation",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lease_until": {
+          "name": "lease_until",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "resource_type": {
+          "name": "resource_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "resource_id": {
+          "name": "resource_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "response_status": {
+          "name": "response_status",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "response_json": {
+          "name": "response_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_idem_scope_key": {
+          "name": "cm_idem_scope_key",
+          "columns": [
+            "scope",
+            "key_digest"
+          ],
+          "isUnique": true
+        },
+        "cm_idem_expiry": {
+          "name": "cm_idem_expiry",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_idem_state": {
+          "name": "cm_idem_state",
+          "value": "\"cm_idempotency_records\".\"state\" IN ('reserved','completed','retryable')"
+        },
+        "cm_idem_generation": {
+          "name": "cm_idem_generation",
+          "value": "\"cm_idempotency_records\".\"lease_generation\" >= 1"
+        },
+        "cm_idem_completed": {
+          "name": "cm_idem_completed",
+          "value": "\"cm_idempotency_records\".\"state\" != 'completed' OR (\"cm_idempotency_records\".\"response_status\" IS NOT NULL AND \"cm_idempotency_records\".\"response_json\" IS NOT NULL AND json_valid(\"cm_idempotency_records\".\"response_json\"))"
+        },
+        "cm_idem_retention": {
+          "name": "cm_idem_retention",
+          "value": "\"cm_idempotency_records\".\"expires_at\" = \"cm_idempotency_records\".\"created_at\" + 86400000"
+        }
+      }
+    },
+    "inquiries": {
+      "name": "inquiries",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "website": {
+          "name": "website",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "message": {
+          "name": "message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "report_id": {
+          "name": "report_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "consent_version": {
+          "name": "consent_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'new'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "inquiries_status_created_idx": {
+          "name": "inquiries_status_created_idx",
+          "columns": [
+            "status",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "cm_inquiry_notes": {
+      "name": "cm_inquiry_notes",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "inquiry_id": {
+          "name": "inquiry_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "supersedes_note_id": {
+          "name": "supersedes_note_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by_operator_id": {
+          "name": "created_by_operator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_note_parent_id": {
+          "name": "cm_note_parent_id",
+          "columns": [
+            "inquiry_id",
+            "id"
+          ],
+          "isUnique": true
+        },
+        "cm_note_successor": {
+          "name": "cm_note_successor",
+          "columns": [
+            "supersedes_note_id"
+          ],
+          "isUnique": true
+        },
+        "cm_note_inquiry_time": {
+          "name": "cm_note_inquiry_time",
+          "columns": [
+            "inquiry_id",
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cm_inquiry_notes_inquiry_id_cm_inquiries_id_fk": {
+          "name": "cm_inquiry_notes_inquiry_id_cm_inquiries_id_fk",
+          "tableFrom": "cm_inquiry_notes",
+          "tableTo": "cm_inquiries",
+          "columnsFrom": [
+            "inquiry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "cm_inquiry_notes_created_by_operator_id_cm_operators_id_fk": {
+          "name": "cm_inquiry_notes_created_by_operator_id_cm_operators_id_fk",
+          "tableFrom": "cm_inquiry_notes",
+          "tableTo": "cm_operators",
+          "columnsFrom": [
+            "created_by_operator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "cm_inquiry_notes_inquiry_id_supersedes_note_id_cm_inquiry_notes_inquiry_id_id_fk": {
+          "name": "cm_inquiry_notes_inquiry_id_supersedes_note_id_cm_inquiry_notes_inquiry_id_id_fk",
+          "tableFrom": "cm_inquiry_notes",
+          "tableTo": "cm_inquiry_notes",
+          "columnsFrom": [
+            "inquiry_id",
+            "supersedes_note_id"
+          ],
+          "columnsTo": [
+            "inquiry_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_note_length": {
+          "name": "cm_note_length",
+          "value": "length(\"cm_inquiry_notes\".\"note\") BETWEEN 1 AND 4000"
+        },
+        "cm_note_not_self": {
+          "name": "cm_note_not_self",
+          "value": "\"cm_inquiry_notes\".\"supersedes_note_id\" IS NULL OR \"cm_inquiry_notes\".\"supersedes_note_id\" != \"cm_inquiry_notes\".\"id\""
+        }
+      }
+    },
+    "cm_operators": {
+      "name": "cm_operators",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "identity_issuer": {
+          "name": "identity_issuer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "identity_subject": {
+          "name": "identity_subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "active": {
+          "name": "active",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_operator_identity": {
+          "name": "cm_operator_identity",
+          "columns": [
+            "identity_issuer",
+            "identity_subject"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_operator_active": {
+          "name": "cm_operator_active",
+          "value": "\"cm_operators\".\"active\" IN (0,1)"
+        },
+        "cm_operator_version": {
+          "name": "cm_operator_version",
+          "value": "\"cm_operators\".\"version\" >= 1"
+        }
+      }
+    },
+    "cm_pilot_agreements": {
+      "name": "cm_pilot_agreements",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pilot_id": {
+          "name": "pilot_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope_reference": {
+          "name": "scope_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "access_arrangement_reference": {
+          "name": "access_arrangement_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payment_arrangement_reference": {
+          "name": "payment_arrangement_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "agreed_start_date": {
+          "name": "agreed_start_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confirmed_by": {
+          "name": "confirmed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by_operator_id": {
+          "name": "created_by_operator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_agreement_pilot_revision": {
+          "name": "cm_agreement_pilot_revision",
+          "columns": [
+            "pilot_id",
+            "revision"
+          ],
+          "isUnique": true
+        },
+        "cm_agreement_pilot_id": {
+          "name": "cm_agreement_pilot_id",
+          "columns": [
+            "pilot_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "cm_pilot_agreements_pilot_id_cm_pilots_id_fk": {
+          "name": "cm_pilot_agreements_pilot_id_cm_pilots_id_fk",
+          "tableFrom": "cm_pilot_agreements",
+          "tableTo": "cm_pilots",
+          "columnsFrom": [
+            "pilot_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "cm_pilot_agreements_created_by_operator_id_cm_operators_id_fk": {
+          "name": "cm_pilot_agreements_created_by_operator_id_cm_operators_id_fk",
+          "tableFrom": "cm_pilot_agreements",
+          "tableTo": "cm_operators",
+          "columnsFrom": [
+            "created_by_operator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_agreement_revision": {
+          "name": "cm_agreement_revision",
+          "value": "\"cm_pilot_agreements\".\"revision\" >= 1"
+        }
+      }
+    },
+    "cm_pilots": {
+      "name": "cm_pilots",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "inquiry_id": {
+          "name": "inquiry_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "customer_name": {
+          "name": "customer_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "website_origin": {
+          "name": "website_origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scope_summary": {
+          "name": "scope_summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "active_agreement_id": {
+          "name": "active_agreement_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "current_question_set_id": {
+          "name": "current_question_set_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "question_set_version": {
+          "name": "question_set_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by_operator_id": {
+          "name": "created_by_operator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_pilot_created": {
+          "name": "cm_pilot_created",
+          "columns": [
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cm_pilot_status_created": {
+          "name": "cm_pilot_status_created",
+          "columns": [
+            "status",
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cm_pilot_inquiry": {
+          "name": "cm_pilot_inquiry",
+          "columns": [
+            "inquiry_id",
+            "created_at",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cm_pilot_closed": {
+          "name": "cm_pilot_closed",
+          "columns": [
+            "closed_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cm_pilots_inquiry_id_cm_inquiries_id_fk": {
+          "name": "cm_pilots_inquiry_id_cm_inquiries_id_fk",
+          "tableFrom": "cm_pilots",
+          "tableTo": "cm_inquiries",
+          "columnsFrom": [
+            "inquiry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "cm_pilots_created_by_operator_id_cm_operators_id_fk": {
+          "name": "cm_pilots_created_by_operator_id_cm_operators_id_fk",
+          "tableFrom": "cm_pilots",
+          "tableTo": "cm_operators",
+          "columnsFrom": [
+            "created_by_operator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "cm_pilots_id_active_agreement_id_cm_pilot_agreements_pilot_id_id_fk": {
+          "name": "cm_pilots_id_active_agreement_id_cm_pilot_agreements_pilot_id_id_fk",
+          "tableFrom": "cm_pilots",
+          "tableTo": "cm_pilot_agreements",
+          "columnsFrom": [
+            "id",
+            "active_agreement_id"
+          ],
+          "columnsTo": [
+            "pilot_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "cm_pilots_id_current_question_set_id_cm_question_set_revisions_pilot_id_id_fk": {
+          "name": "cm_pilots_id_current_question_set_id_cm_question_set_revisions_pilot_id_id_fk",
+          "tableFrom": "cm_pilots",
+          "tableTo": "cm_question_set_revisions",
+          "columnsFrom": [
+            "id",
+            "current_question_set_id"
+          ],
+          "columnsTo": [
+            "pilot_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_pilot_status": {
+          "name": "cm_pilot_status",
+          "value": "\"cm_pilots\".\"status\" IN ('draft','active','completed','cancelled')"
+        },
+        "cm_pilot_version": {
+          "name": "cm_pilot_version",
+          "value": "\"cm_pilots\".\"version\" >= 1 AND \"cm_pilots\".\"question_set_version\" >= 0"
+        },
+        "cm_pilot_closure": {
+          "name": "cm_pilot_closure",
+          "value": "(\"cm_pilots\".\"status\" IN ('completed','cancelled') AND \"cm_pilots\".\"closed_at\" IS NOT NULL) OR (\"cm_pilots\".\"status\" IN ('draft','active') AND \"cm_pilots\".\"closed_at\" IS NULL)"
+        },
+        "cm_pilot_active_pointers": {
+          "name": "cm_pilot_active_pointers",
+          "value": "\"cm_pilots\".\"status\" != 'active' OR (\"cm_pilots\".\"active_agreement_id\" IS NOT NULL AND \"cm_pilots\".\"current_question_set_id\" IS NOT NULL)"
+        }
+      }
+    },
+    "cm_public_audits": {
+      "name": "cm_public_audits",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "website_origin": {
+          "name": "website_origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "checked_at": {
+          "name": "checked_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "check_version": {
+          "name": "check_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "findings_json": {
+          "name": "findings_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "limitations_json": {
+          "name": "limitations_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_audit_expiry": {
+          "name": "cm_audit_expiry",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_audit_status": {
+          "name": "cm_audit_status",
+          "value": "\"cm_public_audits\".\"status\" IN ('complete','partial')"
+        },
+        "cm_audit_json": {
+          "name": "cm_audit_json",
+          "value": "json_valid(\"cm_public_audits\".\"findings_json\") AND json_valid(\"cm_public_audits\".\"limitations_json\")"
+        },
+        "cm_audit_retention": {
+          "name": "cm_audit_retention",
+          "value": "\"cm_public_audits\".\"expires_at\" = \"cm_public_audits\".\"checked_at\" + 7776000000"
+        }
+      }
+    },
+    "cm_question_items": {
+      "name": "cm_question_items",
+      "columns": {
+        "pilot_id": {
+          "name": "pilot_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "question_set_id": {
+          "name": "question_set_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "question_id": {
+          "name": "question_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "intent": {
+          "name": "intent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "market": {
+          "name": "market",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "research_notes": {
+          "name": "research_notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_question_position": {
+          "name": "cm_question_position",
+          "columns": [
+            "question_set_id",
+            "position"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "cm_question_items_pilot_id_question_set_id_cm_question_set_revisions_pilot_id_id_fk": {
+          "name": "cm_question_items_pilot_id_question_set_id_cm_question_set_revisions_pilot_id_id_fk",
+          "tableFrom": "cm_question_items",
+          "tableTo": "cm_question_set_revisions",
+          "columnsFrom": [
+            "pilot_id",
+            "question_set_id"
+          ],
+          "columnsTo": [
+            "pilot_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cm_question_items_pilot_id_question_set_id_question_id_pk": {
+          "columns": [
+            "pilot_id",
+            "question_set_id",
+            "question_id"
+          ],
+          "name": "cm_question_items_pilot_id_question_set_id_question_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_question_position_range": {
+          "name": "cm_question_position_range",
+          "value": "\"cm_question_items\".\"position\" BETWEEN 1 AND 25"
+        },
+        "cm_question_text": {
+          "name": "cm_question_text",
+          "value": "length(\"cm_question_items\".\"text\") BETWEEN 1 AND 1000"
+        }
+      }
+    },
+    "cm_question_set_revisions": {
+      "name": "cm_question_set_revisions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pilot_id": {
+          "name": "pilot_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "agreement_status": {
+          "name": "agreement_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "agreed_by": {
+          "name": "agreed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "agreed_at": {
+          "name": "agreed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "agreement_reference": {
+          "name": "agreement_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_by_operator_id": {
+          "name": "created_by_operator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_question_set_revision": {
+          "name": "cm_question_set_revision",
+          "columns": [
+            "pilot_id",
+            "revision"
+          ],
+          "isUnique": true
+        },
+        "cm_question_set_parent_id": {
+          "name": "cm_question_set_parent_id",
+          "columns": [
+            "pilot_id",
+            "id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "cm_question_set_revisions_pilot_id_cm_pilots_id_fk": {
+          "name": "cm_question_set_revisions_pilot_id_cm_pilots_id_fk",
+          "tableFrom": "cm_question_set_revisions",
+          "tableTo": "cm_pilots",
+          "columnsFrom": [
+            "pilot_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "cm_question_set_revisions_created_by_operator_id_cm_operators_id_fk": {
+          "name": "cm_question_set_revisions_created_by_operator_id_cm_operators_id_fk",
+          "tableFrom": "cm_question_set_revisions",
+          "tableTo": "cm_operators",
+          "columnsFrom": [
+            "created_by_operator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_question_set_revision_positive": {
+          "name": "cm_question_set_revision_positive",
+          "value": "\"cm_question_set_revisions\".\"revision\" >= 1"
+        },
+        "cm_question_set_agreement": {
+          "name": "cm_question_set_agreement",
+          "value": "(\"cm_question_set_revisions\".\"agreement_status\" = 'draft' AND \"cm_question_set_revisions\".\"agreed_by\" IS NULL AND \"cm_question_set_revisions\".\"agreed_at\" IS NULL AND \"cm_question_set_revisions\".\"agreement_reference\" IS NULL) OR (\"cm_question_set_revisions\".\"agreement_status\" = 'agreed' AND \"cm_question_set_revisions\".\"agreed_by\" IS NOT NULL AND length(\"cm_question_set_revisions\".\"agreed_by\") > 0 AND \"cm_question_set_revisions\".\"agreed_at\" IS NOT NULL AND \"cm_question_set_revisions\".\"agreement_reference\" IS NOT NULL AND length(\"cm_question_set_revisions\".\"agreement_reference\") > 0)"
+        }
+      }
+    },
+    "cm_rate_limit_buckets": {
+      "name": "cm_rate_limit_buckets",
+      "columns": {
+        "rule": {
+          "name": "rule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subject_digest": {
+          "name": "subject_digest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "window_start": {
+          "name": "window_start",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "window_end": {
+          "name": "window_end",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cm_rate_expiry": {
+          "name": "cm_rate_expiry",
+          "columns": [
+            "expires_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "cm_rate_limit_buckets_rule_subject_digest_window_start_pk": {
+          "columns": [
+            "rule",
+            "subject_digest",
+            "window_start"
+          ],
+          "name": "cm_rate_limit_buckets_rule_subject_digest_window_start_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cm_rate_count": {
+          "name": "cm_rate_count",
+          "value": "\"cm_rate_limit_buckets\".\"count\" >= 0"
+        },
+        "cm_rate_window": {
+          "name": "cm_rate_window",
+          "value": "\"cm_rate_limit_buckets\".\"window_end\" > \"cm_rate_limit_buckets\".\"window_start\" AND \"cm_rate_limit_buckets\".\"expires_at\" >= \"cm_rate_limit_buckets\".\"window_end\" AND \"cm_rate_limit_buckets\".\"expires_at\" <= \"cm_rate_limit_buckets\".\"window_end\" + 86400000"
+        }
+      }
+    },
+    "usage": {
+      "name": "usage",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

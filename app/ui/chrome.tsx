@@ -1,0 +1,5 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { BRAND } from "@/lib/brand";
+export function SiteHeader(){return <header className="site-header shell"><Link href="/" className="brand" aria-label={`${BRAND} home`}><span className="brand-mark" aria-hidden="true">{BRAND[0].toLowerCase()}<span>·</span></span>{BRAND.toLowerCase()}<span className="brand-period">.</span></Link><nav aria-label="Main navigation"><Link href="/capabilities">Capabilities</Link><Link href="/demo">AI discovery</Link><Link href="/#pilot">Pilot scope</Link><Link href="/campaigns" className="nav-cta">Plan a campaign <ArrowUpRight size={16}/></Link></nav></header>}
+export function SiteFooter(){return <footer className="site-footer shell"><div><Link href="/" className="footer-brand">{BRAND.toLowerCase()}.</Link><p>Thoughtful campaigns. Built in Toronto.</p></div><nav aria-label="Footer"><Link href="/capabilities">Capabilities</Link><Link href="/methodology">Methodology</Link><Link href="/privacy">Privacy</Link><Link href="/pilot">Pilot scope & intake status</Link></nav><span className="copyright">© {new Date().getFullYear()} {BRAND}</span></footer>}

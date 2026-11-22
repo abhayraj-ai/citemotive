@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "campaignId": "citemotive-first-promotion",
+  "subject": "Citemotive local campaign-planning preview",
+  "status": "prepared_not_published",
+  "paidMediaBudgetCad": 0,
+  "publisher": null,
+  "publisherAuthorization": null,
+  "postUrl": null,
+  "publishedAtUtc": null,
+  "publishedText": null,
+  "readBackVerifiedAtUtc": null,
+  "creative": {
+    "file": "citemotive-product-preview.png",
+    "sha256": "e71e6239a83a343af06a16d3d9406dfc5c2605e16d0f5db380b84c714a146be0",
+    "kind": "actual_local_product_screenshot",
+    "performanceEvidence": false
+  },
+  "observations": [],
+  "performance": {
+    "relevantFeedbackParticipants": null,
+    "explicitWalkthroughRequests": null,
+    "nativeDistributionMetric": null
+  },
+  "websiteCaseStudyUrl": null,
+  "limitations": [
+    "No authorized publishing account has been selected.",
+    "No post has been published by this task.",
+    "No campaign performance has been observed; null is unknown, not zero.",
+    "The subject is a real local product preview, not a publicly hosted service."
+  ]
+}

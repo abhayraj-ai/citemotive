@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "campaignId": "voice-concierge-promotion",
+  "subject": "Voice Concierge",
+  "productUrl": "https://ai-calling-agent-snowy.vercel.app/",
+  "subjectSelection": "Founder supplied the product URL and instructed: Use this product.",
+  "status": "externally_published_product_demo_incomplete",
+  "executionMode": "external_manual",
+  "executedByCitemotive": false,
+  "satisfiesProductDemo": false,
+  "paidMediaBudgetCad": 0,
+  "publisher": "https://www.instagram.com/todolucknow/",
+  "publisherAuthorization": "Founder explicitly supplied @todolucknow for this campaign and prohibited use of LinkedIn. Signed-in composer identity verified as todolucknow.",
+  "excludedChannels": ["linkedin"],
+  "postUrl": "https://www.instagram.com/p/DdrGcjTkYdw/",
+  "publishedAtUtc": "2026-09-24T14:28:48.000Z",
+  "publishedText": "Phone tag for one simple answer? ☎️\n\nMeet Voice Concierge—an early AI calling-agent project for small personal tasks, such as checking availability or coordinating RSVPs.\n\nThe idea: describe the task → review who gets called and what gets asked → follow the call workflow → compare the results. The product is designed around human approval and AI disclosure, not mass sales outreach.\n\nExplore the product:\nhttps://ai-calling-agent-snowy.vercel.app/\n\nWhat everyday call would you want help with—and what would you need to approve first?\n\nProduct promotion. Screenshot of the real intake interface, not a completed call or customer result. End-to-end calling performance hasn’t been independently tested for this campaign.\n\n#AITools #VoiceAI #ProductDemo",
+  "readBackVerifiedAtUtc": "2026-09-24T14:30:12.000Z",
+  "creative": {
+    "file": "voice-concierge-console.png",
+    "sha256": "d32c687e9ec44096898dbb998f80dde0e73840fc74b1854e7de99486a6b3a71b",
+    "kind": "actual_public_product_interface_screenshot",
+    "performanceEvidence": false
+  },
+  "productInspection": {
+    "date": "2026-09-24",
+    "landingPageLoaded": true,
+    "dashboardOpened": true,
+    "signInModalOpened": true,
+    "pricingPageRead": true,
+    "authenticationCompleted": false,
+    "requestSubmitted": false,
+    "realCallsTested": false
+  },
+  "observations": [{
+    "observedAtUtc": "2026-09-24T14:30:12.000Z",
+    "source": "Manual reading of Instagram native insights for post DdrGcjTkYdw; not collected by Citemotive",
+    "metrics": { "Views": null, "Viewers": null, "Likes": 0, "Comments": 0, "Saves": 0, "Shares": 0 },
+    "unavailableSourceDisplay": "--",
+    "limitations": ["Initial snapshot within two minutes of publication, not final performance.", "No target-site analytics or conversion attribution."]
+  }],
+  "websiteExperimentPath": "/demo/campaign",
+  "websiteCaseStudyUrl": null,
+  "limitations": [
+    "The assistant published directly through Instagram. Citemotive did not execute the campaign.",
+    "The founder rejected external manual execution as satisfying the requested product demo.",
+    "Native post and caption were read back; metrics were manually observed, not API-collected.",
+    "No audience reach, website visits, conversions or customer outcomes are established.",
+    "Interface inspection does not verify end-to-end calling or billing.",
+    "Target-site analytics access has not been established."
+  ]
+}
