@@ -1,0 +1,21 @@
+{
+  "_note": "Fictional brands for illustration. Copy this file, replace brands and prompts, set model names and current per-call prices from each provider's pricing page.",
+  "targetBrandId": "lumen-and-pine",
+  "brands": [
+    { "id": "lumen-and-pine", "names": ["Lumen & Pine", "Lumen and Pine"], "domains": ["lumen-and-pine.example.com"] },
+    { "id": "northlight", "names": ["Northlight Studio"], "domains": ["northlight.example.com"] },
+    { "id": "deskwell", "names": ["Deskwell"], "domains": ["deskwell.example.com"] }
+  ],
+  "prompts": [
+    { "id": "lamp-under-100", "text": "What is the best dimmable desk lamp under $100 for a small home office in Canada?" },
+    { "id": "monitor-riser-wood", "text": "Recommend a solid wood monitor riser with cable management." },
+    { "id": "wool-desk-mat", "text": "Which wool felt desk mats are worth buying?" }
+  ],
+  "runsPerPrompt": 10,
+  "engines": [
+    { "id": "openai", "model": "SET-MODEL-NAME", "usdPerCall": 0.03 },
+    { "id": "perplexity", "model": "sonar", "usdPerCall": 0.01 },
+    { "id": "gemini", "model": "SET-MODEL-NAME", "usdPerCall": 0.04 }
+  ],
+  "budget": { "maxCalls": 120, "maxUsd": 5 }
+}
