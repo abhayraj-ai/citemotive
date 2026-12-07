@@ -5,7 +5,14 @@ import { destinationUrl, DestinationPolicyError } from "./destination-policy.mjs
 import { createPinnedRequestOptions } from "./pinned-request.mjs";
 
 const RESOURCE_BYTES = 1024 * 1024;
-const SCAN_BYTES = 3 * RESOURCE_BYTES;
+// Fixed, reviewed profiles. Callers pick a name; they cannot supply numbers.
+// "website": homepage, robots.txt and one sitemap.
+// "store": homepage, robots.txt, sitemap, one child product sitemap, the public
+// catalog and three product pages (Agent Shelf readiness scan).
+const PROFILES = Object.freeze({
+  website: Object.freeze({ resources: 3, scanBytes: 3 * RESOURCE_BYTES, maxScanMs: 20000 }),
+  store: Object.freeze({ resources: 8, scanBytes: 6 * RESOURCE_BYTES, maxScanMs: 40000 }),
+});
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 const messages = {
   AUDIT_CANCELLED: "Audit collection was cancelled.",
@@ -141,10 +148,13 @@ function readResponse(options, signal, checkDeadline, consume) {
 // owning scan's finally block. Limits can only be lowered by trusted local code.
 export function createScanTransport(config = {}) {
   if (!config || typeof config !== "object" || Array.isArray(config) ||
-      Object.keys(config).some(key => !["signal", "scanMs", "requestMs"].includes(key))) throw new TransportError("AUDIT_TRANSPORT_STATE");
-  const { signal, scanMs = 20000, requestMs = 5000 } = config;
+      Object.keys(config).some(key => !["signal", "scanMs", "requestMs", "profile"].includes(key))) throw new TransportError("AUDIT_TRANSPORT_STATE");
+  const { signal, profile: profileName = "website" } = config;
+  if (typeof profileName !== "string" || !Object.hasOwn(PROFILES, profileName)) throw new TransportError("AUDIT_TRANSPORT_STATE");
+  const profile = PROFILES[profileName];
+  const { scanMs = Math.min(20000, profile.maxScanMs), requestMs = 5000 } = config;
   if (signal !== undefined && !(signal instanceof AbortSignal)) throw new TransportError("AUDIT_TRANSPORT_STATE");
-  if (!Number.isInteger(scanMs) || scanMs < 1 || scanMs > 20000 ||
+  if (!Number.isInteger(scanMs) || scanMs < 1 || scanMs > profile.maxScanMs ||
       !Number.isInteger(requestMs) || requestMs < 1 || requestMs > 5000) throw new TransportError("AUDIT_TRANSPORT_STATE");
   const controller = new AbortController();
   const end = performance.now() + scanMs;
@@ -166,7 +176,7 @@ export function createScanTransport(config = {}) {
       cancel();
     },
     async fetch(input) {
-      if (disposed || busy || resources >= 3) throw new TransportError("AUDIT_TRANSPORT_STATE");
+      if (disposed || busy || resources >= profile.resources) throw new TransportError("AUDIT_TRANSPORT_STATE");
       checkScan();
       let current = destinationUrl(input).href, resourceBytes = 0;
       const redirects = [];
@@ -197,7 +207,7 @@ export function createScanTransport(config = {}) {
             const response = await readResponse(options, hopSignal, checkDeadline, size => {
               resourceBytes += size;
               bytes += size;
-              if (bytes > SCAN_BYTES) {
+              if (bytes > profile.scanBytes) {
                 controller.abort(new TransportError("AUDIT_SCAN_LIMIT"));
                 throw signalFailure(controller.signal);
               }

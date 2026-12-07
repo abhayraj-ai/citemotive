@@ -2,6 +2,7 @@ import { parentPort, workerData } from "node:worker_threads";
 import { analyzeHtml, stripHtml, attrs } from "../../lib/audit-core.ts";
 import { destinationUrl } from "./destination-policy.mjs";
 import { jobSchemas, resultSchemas, homeCodes, auxiliaryCodes, isTextResource } from "./analysis-contract.mjs";
+import { parseSitemap, extractProducts, analyzeCatalog, composeReport } from "../../lib/agent-shelf/readiness.ts";
 
 // Trusted static code over text only. No eval, browser, XML resolver or fetch.
 const { task } = workerData;
@@ -21,7 +22,16 @@ function exceedsJsonDepth(text) {
   }
   return false;
 }
-if (task === "home") {
+if (task === "store-sitemap") {
+  result = parseSitemap(input.sitemap, destinationUrl(input.origin).origin);
+} else if (task === "store-page") {
+  // JSON-LD nesting beyond 64 levels is skipped by the extractor's own guard.
+  result = extractProducts(input.html, input.url);
+} else if (task === "store-report") {
+  const origin = destinationUrl(input.origin).origin;
+  const robots = isTextResource({ ...input.robots, contentType: "" }, "robots") ? input.robots : { status: null, text: "" };
+  result = composeReport({ ...input, robots, catalog: input.catalog ? analyzeCatalog(input.catalog, origin) : null });
+} else if (task === "home") {
   let depthLimited = false;
   const boundedHtml = input.html.replace(/<script\b([^>]*)>([^]*?)<\/script>/gi, (full, attributes, body) => {
     if (attrs(attributes).type === "application/ld+json" && exceedsJsonDepth(body)) {
