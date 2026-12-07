@@ -4,6 +4,8 @@ Citemotive is a work-in-progress managed AI-search visibility service for small 
 
 **Current state: local synthetic demonstrations, not a launched business.** Live customer audit/intake endpoints remain disabled. No real customer outcome, payment, external publication or outreach is claimed. Provider activation, spending, identity, commercial terms and launch remain gated.
 
+**Agent Shelf (new):** a readiness scan that checks whether AI shopping agents can read and compare a store's products. See [docs/agent-shelf.md](docs/agent-shelf.md) and the fictional demo at `/demo/shelf`.
+
 Start with the [planning and approval index](docs/README.md), [decision log](docs/decision-log.md), [implementation evidence](docs/implementation/baseline.md), and [draft sales/launch pack](docs/sales-launch-review.md).
 
 ## Local demonstrations and verification
