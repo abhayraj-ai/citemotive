@@ -6,6 +6,10 @@ Citemotive is a work-in-progress managed AI-search visibility service for small 
 
 Start with the [planning and approval index](docs/README.md), [decision log](docs/decision-log.md), [implementation evidence](docs/implementation/baseline.md), and [draft sales/launch pack](docs/sales-launch-review.md).
 
+## License
+
+Citemotive is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may read, run and modify it for personal, research, educational and other noncommercial purposes. Commercial use, including offering it as a paid or competing service, requires written permission.
+
 ## Local demonstrations and verification
 
 Use Node v24.19.0, the runtime used for verification, with the existing installed dependencies. These commands run from this repository:

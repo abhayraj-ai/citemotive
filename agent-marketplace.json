@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "citemotive-visibility-audit",
-  "repository": "Abby263/citemotive",
+  "repository": "abhayraj-ai/citemotive",
   "catalog": "candidate",
   "availability": "request_integration",
   "name": "Citemotive AI Search Visibility",
