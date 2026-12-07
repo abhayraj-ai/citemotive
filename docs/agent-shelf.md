@@ -8,7 +8,7 @@ Agent Shelf checks whether AI shopping agents can find, read and compare a store
 
 | Check | Passes when | Does not establish |
 | --- | --- | --- |
-| AI search crawlers | robots.txt allows OAI-SearchBot, Claude-SearchBot, PerplexityBot and Googlebot on a sampled product path, or there is no robots.txt | That a crawler visited, or that a CDN/firewall lets it through |
+| AI search crawlers | robots.txt allows OAI-SearchBot, Claude-SearchBot, PerplexityBot, Googlebot and Google-Extended on a sampled product path, or there is no robots.txt | That a crawler visited, or that a CDN/firewall lets it through |
 | Product sitemap | The sitemap (or its product child sitemap) lists product URLs | That every product is listed |
 | Product structured data | Every sampled product page has schema.org `Product` / `ProductGroup` JSON-LD in server HTML | Markup accuracy or rich-result eligibility |
 | Price consistency | The structured price appears in the page's visible text | Currency or variant correctness |
@@ -17,7 +17,7 @@ Agent Shelf checks whether AI shopping agents can find, read and compare a store
 
 Per product it checks 7 required attributes (name, description, image, brand, price with currency, stock status, GTIN or MPN) and 4 recommended ones (SKU, ratings, shipping, returns). Required means agent shopping surfaces and merchant feeds commonly need it; this is an editorial checklist, not a ranking formula.
 
-Training crawlers (GPTBot, ClaudeBot, Google-Extended) and on-request fetchers (ChatGPT-User, Claude-User, Perplexity-User) are reported for information only. Blocking training is the store's choice and never counts against it. Crawler names were reviewed on 2026-12-06 against the operators' documentation.
+Google-Extended counts as a search crawler because Google documents that Gemini's Google Search grounding does not use pages that disallow it. Training crawlers (GPTBot, ClaudeBot) and on-request fetchers (ChatGPT-User, Claude-User, Perplexity-User) are reported for information only. Blocking training is the store's choice and never counts against it. Crawler names were reviewed on 2026-12-06 against the operators' documentation.
 
 ## How a scan runs
 

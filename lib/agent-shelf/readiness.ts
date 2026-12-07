@@ -19,12 +19,14 @@ export const AI_AGENTS: readonly { agent: string; operator: string; role: AgentR
   { agent: "Claude-SearchBot", operator: "Anthropic", role: "search" },
   { agent: "PerplexityBot", operator: "Perplexity", role: "search" },
   { agent: "Googlebot", operator: "Google", role: "search" },
+  // Google documents that Gemini's Google Search grounding does not use pages
+  // that disallow Google-Extended, so it affects AI answers, not only training.
+  { agent: "Google-Extended", operator: "Google", role: "search" },
   { agent: "ChatGPT-User", operator: "OpenAI", role: "user-fetch" },
   { agent: "Claude-User", operator: "Anthropic", role: "user-fetch" },
   { agent: "Perplexity-User", operator: "Perplexity", role: "user-fetch" },
   { agent: "GPTBot", operator: "OpenAI", role: "training" },
   { agent: "ClaudeBot", operator: "Anthropic", role: "training" },
-  { agent: "Google-Extended", operator: "Google", role: "training" },
 ];
 
 export type TextResource = { status: number | null; text: string };
@@ -363,7 +365,7 @@ export function composeReport(input: ShelfInputs): ShelfReport {
     id: "search-crawlers", label: "AI search crawlers can reach product pages",
     status: unknownSearch ? "unknown" : blockedSearch.length ? "review" : "pass",
     evidence: unknownSearch ? "robots.txt could not be read." : blockedSearch.length ? `Blocked: ${blockedSearch.map(a => a.agent).join(", ")}.` : "All AI search crawlers checked are allowed by robots.txt.",
-    action: "Allow AI search crawlers on product pages. Blocking training crawlers (GPTBot, ClaudeBot, Google-Extended) is a separate choice and does not remove you from AI search.",
+    action: "Allow AI search crawlers on product pages. Blocking training crawlers (GPTBot, ClaudeBot) is a separate choice and does not remove you from AI search. Google-Extended is different: Gemini's search grounding skips pages that block it.",
   });
 
   const sm = input.sitemap;
